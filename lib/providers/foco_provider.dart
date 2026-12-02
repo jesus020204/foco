@@ -43,7 +43,7 @@ class FocoProvider extends ChangeNotifier {
       'api_key': _apiKey,
       'language': _language,
       if (page != null) 'page': '$page',
-      if (extraParams != null) ...extraParams,
+      ...?extraParams,
     };
 
     final uri = Uri.https(_baseUrl, endpoint, queryParams);

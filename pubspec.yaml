@@ -39,6 +39,7 @@ dependencies:
   card_swiper: 3.0.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
+  youtube_player_flutter: ^10.0.2
 
 dev_dependencies:
   flutter_test:
