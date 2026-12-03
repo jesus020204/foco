@@ -240,9 +240,7 @@ class _MovieSearchItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    movie.overview.isNotEmpty
-                        ? movie.overview
-                        : 'Sin descripción disponible.',
+                    movie.overview,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
