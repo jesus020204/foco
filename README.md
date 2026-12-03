@@ -44,6 +44,8 @@ Aplicación móvil de exploración cinematográfica desarrollada en **Flutter** 
 
 ## Estructura del proyecto
 
+## Estructura del proyecto
+
 ```text
 lib/
 ├── main.dart
@@ -54,6 +56,7 @@ lib/
 ├── search/       # Delegado de búsqueda en tiempo real
 ├── themes/       # Configuración de tema y paleta (AppTheme)
 └── widgets/      # Componentes reutilizables (BentoContainer, CardSwiper, MovieSlider, RatingBadge)
+```
 
 ## Autores
 
