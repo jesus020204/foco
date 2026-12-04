@@ -4,7 +4,7 @@ import '../models/models.dart';
 import '../themes/app_theme.dart';
 import 'rating_badge.dart';
 
-/// Listado horizontal paginado con carga infinita mediante ScrollController.
+/// Listado horizontal paginado con tarjetas Bento editoriales y scroll infinito.
 class FocoMovieSlider extends StatefulWidget {
   final List<Movie> movies;
   final String title;
@@ -52,27 +52,51 @@ class _FocoMovieSliderState extends State<FocoMovieSlider> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                widget.title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.inkBlack,
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: AppTheme.indigoBlue,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                size: 18,
-                color: AppTheme.indigoBlue,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.inkBlack,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceWhite,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppTheme.borderColor),
+                ),
+                child: Text(
+                  '${widget.movies.length} títulos',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 272,
+          height: 166,
           child: widget.movies.isEmpty
               ? const Center(
                   child: CircularProgressIndicator(color: AppTheme.indigoBlue),
@@ -86,7 +110,11 @@ class _FocoMovieSliderState extends State<FocoMovieSlider> {
                     final movie = widget.movies[index];
                     // Incluye prefijo e índice para evitar colisiones de Hero entre secciones.
                     final heroTag = '${widget.heroPrefix}-${movie.id}-$index';
-                    return _MoviePosterCard(movie: movie, heroTag: heroTag);
+                    return _BentoSplitMovieCard(
+                      movie: movie,
+                      heroTag: heroTag,
+                      rank: index + 1,
+                    );
                   },
                 ),
         ),
@@ -95,12 +123,17 @@ class _FocoMovieSliderState extends State<FocoMovieSlider> {
   }
 }
 
-/// Tarjeta individual en formato Bento para los listados horizontales.
-class _MoviePosterCard extends StatelessWidget {
+/// Tarjeta Bento horizontal dividida: póster + ranking a la izquierda, ficha a la derecha.
+class _BentoSplitMovieCard extends StatelessWidget {
   final Movie movie;
   final String heroTag;
+  final int rank;
 
-  const _MoviePosterCard({required this.movie, required this.heroTag});
+  const _BentoSplitMovieCard({
+    required this.movie,
+    required this.heroTag,
+    required this.rank,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -109,63 +142,99 @@ class _MoviePosterCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.pushNamed(context, '/details', arguments: movie),
       child: Container(
-        width: 142,
+        width: 274,
         margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: AppTheme.surfaceWhite,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppTheme.borderColor, width: 1),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
             Hero(
               tag: heroTag,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(14),
                 child: SizedBox(
-                  width: double.infinity,
-                  height: 184,
+                  width: 96,
+                  height: double.infinity,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       _buildPoster(movie.fullPosterUrl),
                       Positioned(
-                        top: 8,
-                        right: 8,
-                        child: RatingBadge(rating: movie.formattedRating),
+                        top: 6,
+                        left: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.inkBlack,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            '#$rank',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.acidLime,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                movie.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  color: AppTheme.inkBlack,
-                ),
-              ),
-            ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                movie.releaseYear,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.textSecondary,
-                ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      RatingBadge(rating: movie.formattedRating),
+                      const Spacer(),
+                      Text(
+                        movie.releaseYear,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    movie.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      color: AppTheme.inkBlack,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Flexible(
+                    child: Text(
+                      movie.overview,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        height: 1.3,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
